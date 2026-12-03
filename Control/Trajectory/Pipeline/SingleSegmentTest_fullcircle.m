@@ -150,12 +150,12 @@ fprintf('============================================================\n');
 
 segment = 1;
 
-% B. Arc-length parameterization
-[arcSegment, lOriginal, lArc] = ...
+% B. Exact length and sampled visualization geometry
+arcSegment = ...
     arcLengthParameterize(rawSegment, arcLengthSpacing);
 
 % Physical path length
-segmentLength = lOriginal(end);
+segmentLength = arcInfo.radius * abs(arcInfo.thetaTotal);
 
 if segmentLength <= eps
     error('Full circle has zero length.');
@@ -208,12 +208,10 @@ lTimed          = segmentLength * sSegment;
 tcpSpeedSegment = segmentLength * sDotSegment;
 
 % F. Cartesian position
-pSegment = zeros(3,numel(lTimed));
-
-for axisIndex = 1:3
-    pSegment(axisIndex,:) = interp1( ...
-        lArc, arcSegment(axisIndex,:), lTimed, 'linear');
-end
+theta = arcInfo.thetaTotal * sSegment;
+pSegment = arcInfo.center(:) + arcInfo.radius * ...
+    (arcInfo.e1(:) * cos(theta) + arcInfo.e2(:) * sin(theta));
+pSegment(:,end) = pSegment(:,1);  % exact closure at the taught start
 
 % G. Cartesian pose
 numberOfSegmentSamples = numel(tSegment);

@@ -80,17 +80,13 @@ limits = all(arrayfun(@(seg) seg.length*seg.info.vPeak <= settings.Speed+1e-12 &
     all(seg.speed>=-1e-12 & seg.speed<=settings.Speed+1e-12) && ...
     all(abs(seg.acceleration)<=settings.Acceleration+1e-12) && ...
     all(abs(seg.jerk)<=settings.Jerk+1e-12),p));
-geometryLimit = 1e-9;
 if isfield(plan,'arc')
-    % Two polygonal sampling stages, each bounded by its largest sagitta.
-    radius = plan.arc.radius;
-    for points = {plan.rawGeometry,plan.arcGeometry}
-        chord = max(vecnorm(diff(points{1}),2,2));
-        geometryLimit = geometryLimit + radius-sqrt(max(0,radius^2-(chord/2)^2));
-    end
+    % The sampled visualization polyline is deliberately independent of the seam.
+    onPath = max(pe.pathDistance(plan.pDesired,plan.path))<=1e-12;
+else
+    onPath = max(pe.pathDistance(plan.pDesired,plan.path))<=1e-9 && ...
+        max(pe.pathDistance(plan.pDesired,d.sampledPath))<=1e-9;
 end
-onPath = max(pe.pathDistance(plan.pDesired,plan.path))<=geometryLimit && ...
-    max(pe.pathDistance(plan.pDesired,d.sampledPath))<=1e-9;
 if isfield(plan,'waypoints')
     [found,indices] = ismembertol([plan.t(1) ends],plan.t,1e-12,'DataScale',1);
     onPath = onPath && all(found) && max(vecnorm(plan.pDesired(indices,:)-plan.waypoints,2,2))<=1e-9;

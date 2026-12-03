@@ -179,11 +179,11 @@ segment = 1;
 
 % A. Raw geometry was already produced in 5b (rawSegment).
 
-% B. Arc-length parameterization ---------------------------------------
-[arcSegment, lOriginal, lArc] = ...
+% B. Exact length and sampled visualization geometry ----------------
+arcSegment = ...
     arcLengthParameterize(rawSegment, arcLengthSpacing);
 
-segmentLength = lOriginal(end);
+segmentLength = arcInfo.radius * abs(arcInfo.thetaTotal);
 
 if segmentLength <= eps
     error('Arc segment has zero length.');
@@ -242,11 +242,9 @@ lTimed          = segmentLength * sSegment;
 tcpSpeedSegment = segmentLength * sDotSegment;
 
 % F. Cartesian position p(l(t)) ---------------------------------------
-pSegment = zeros(3,numel(lTimed));
-for axisIndex = 1:3
-    pSegment(axisIndex,:) = interp1( ...
-        lArc, arcSegment(axisIndex,:), lTimed, 'linear');
-end
+theta = arcInfo.thetaTotal * sSegment;
+pSegment = arcInfo.center(:) + arcInfo.radius * ...
+    (arcInfo.e1(:) * cos(theta) + arcInfo.e2(:) * sin(theta));
 
 % G. Cartesian pose ---------------------------------------------------
 numberOfSegmentSamples = numel(tSegment);

@@ -83,7 +83,12 @@ for i = 1:n
 
         % Absolute TCP poses shift with the model-specific initial FK. Compare
         % retained planning inputs in their original relative frames.
-        if i==4
+        if i==2 || i==3
+            [results.MaxOffsetDelta_m(i),results.MaxTimestampDelta_s(i), ...
+                results.MaxRelativeRotationDelta_rad(i)] = ...
+                verifyExactCircularGeometry(data,baseline,labels(i),planningTolerance);
+            results.OrientationComparison(i) = "Retained robot_ver2";
+        elseif i==4
             [results.MaxOffsetDelta_m(i),results.MaxTimestampDelta_s(i)] = ...
                 compareMultiProfile(data,baseline,planningTolerance);
         else
@@ -97,19 +102,15 @@ for i = 1:n
                 'Retained Cartesian offsets or timestamps differ from the UR5 baseline.');
         end
 
-        % Line orientation is taught relative to the initial tool frame.
-        % Arc/circle orientation follows a rotation in the base frame.
-        if i==4
-            % Both profiles keep the tool orientation fixed for all samples.
-            historicalRotation = repmat(baseline.TPath(:,:,1),1,1,size(data.pose,3));
-            relativeDifference = compareOrientations(data.pose,historicalRotation,false);
-        else
-            relativeDifference = compareOrientations(data.pose,baseline.TPath,i==1);
-        end
-        results.MaxRelativeRotationDelta_rad(i) = relativeDifference;
-        if i == 3
-            results.OrientationComparison(i) = "Adjusted sweep";
-        else
+        if i==1 || i==4
+            if i==4
+                % Multi-segment motion keeps the tool orientation fixed.
+                historicalRotation = repmat(baseline.TPath(:,:,1),1,1,size(data.pose,3));
+                relativeDifference = compareOrientations(data.pose,historicalRotation,false);
+            else
+                relativeDifference = compareOrientations(data.pose,baseline.TPath,true);
+            end
+            results.MaxRelativeRotationDelta_rad(i) = relativeDifference;
             results.OrientationComparison(i) = "Retained";
             assert(relativeDifference <= planningTolerance, 'Relative orientation profile changed.');
         end
@@ -164,6 +165,11 @@ if headless
         'iterations',plan.ikIterations.','positionError',vecnorm(d.pActual-plan.pDesired,2,2).', ...
         'orientationError',deg2rad(pe.rotationError(plan.poseDesired(1:3,1:3,:),d.RActual,numel(plan.t))).');
     if label=="Multi-segment", data.waypoints = plan.waypoints.'; end
+    if isfield(plan,'arc')
+        data.arc = plan.arc;
+        data.taughtPoints = plan.taughtPoints;
+        data.profile = plan.profiles;
+    end
     return
 end
 % Each original entry point clears this function workspace before running.
@@ -176,6 +182,15 @@ data = struct('q',qPath,'startQ',qStart,'limits',robot.params.joints.positionLim
     'achieved',pAchieved,'velocity',qDot,'accepted',ikConverged,'iterations',ikIterations, ...
     'positionError',positionError,'orientationError',orientationError);
 if exist('numSegments','var') && numSegments>1, data.waypoints = waypoints; end
+if exist('arcInfo','var')
+    data.arc = arcInfo;
+    data.profile = trajectoryProfiles;
+    if exist('P_mid','var')
+        data.taughtPoints = [P_start P_mid P_end];
+    else
+        data.taughtPoints = [P1 P2 P3];
+    end
+end
 end
 
 function [positionDelta,timeDelta] = compareMultiProfile(data,baseline,tol)

@@ -32,11 +32,14 @@ switch kind
         plan.path.normal = arcInfo.axis(:).';
         plan.path.sweep_rad = arcInfo.thetaTotal;
         plan.arc = arcInfo;
+        plan.settings.GeometryMethod = "exact circular";
         if kind=="circle"
             plan.orientationSweep = orientationSweep;
+            plan.taughtPoints = [P1 P2 P3];
             plan.path.startPoint = P1.';
             plan.path.endPoint = P1.';
         else
+            plan.taughtPoints = [P_start P_mid P_end];
             plan.path.startPoint = P_start.';
             plan.path.endPoint = P_end.';
         end

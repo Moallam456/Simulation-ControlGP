@@ -1,0 +1,2 @@
+Source,Status,Duration_s,TrackingRMS_mm,TrackingMax_mm,GeometryRMS_mm,GeometryMax_mm,FinalActiveTarget_mm,FinalPlannedEndpoint_mm,SampleCount,CommandPeriod_s,EndpointHold_s,SampledGeometryMax_mm
+reference,complete,10.076,0.00810819269294926,0.0140115597447261,0.036813475710219,0.0588608652746999,0.00128221721513575,0.00128221721513575,5039,0.002,0.0013194198392803,0.0536960717408018

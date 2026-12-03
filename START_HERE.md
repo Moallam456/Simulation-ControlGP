@@ -1,6 +1,6 @@
 # Start here
 
-Open `C:\GradProject\Simulation-ControlGP-performance` as the current folder in MATLAB R2024b. Robotics System Toolbox is required for the reference runs. Simulink is required when importing a Simulink run.
+Open `C:\GradProject\Simulation-ControlGP-performance` as the current folder in MATLAB R2025b. Robotics System Toolbox is required for the reference runs. Simulink is required when importing a Simulink run.
 
 ```matlab
 start_performance("tests")
@@ -24,7 +24,7 @@ Use `start_performance("line", Animate=true)` for playback. To supply experiment
 
 Each invocation creates a unique folder under `performance-results/`. Each trajectory saves a status, validation checks, `summary.csv`, `joints.csv`, `data.mat`, `plan.mat`, JSON configuration and robot metadata, source revision, and TCP and joint figures. An IK rejection saves the attempted plan, solver diagnostics, and failed-sample index. In the MAT export, `plan` contains original waypoints and profiles, desired poses, time intervals and IK data. `d` contains aligned reference and reconstruction channels and `r` contains metric results.
 
-- FK position and orientation residuals compare like-timed poses at the configured welding TCP. The circular geometry metric compares against the finite mathematical arc or full circle. Sampled-geometry residuals compare against the planner's piecewise-linear arc-length waypoints. The planner retains its original sampling, so its desired circular points can already deviate from the mathematical seam.
+- FK position and orientation residuals compare like-timed poses at the configured welding TCP. The circular geometry metric compares against the finite mathematical arc or full circle. Sampled-geometry residuals compare against the planner's piecewise-linear arc-length waypoints. The circular planner evaluates timed positions and length analytically. The waypoint polyline remains available as a separate approximation. See [Experiment 01](EXPERIMENT_01_REPORT.md) for the sampled-to-exact comparison.
 - Speed reconstruction uses the linear rows of the TCP Jacobian and the estimated joint velocity. The cruise metrics use intervals whose endpoints are both at planned cruise speed. The mask describes a provisional evaluation window because no weld-enable signal is available.
 - Joint velocity and acceleration use repeated MATLAB `gradient` with the recorded timestamps and one-sided endpoint differences. Jerk uses `diff(qdd)./diff(t)` and is stored at interval midpoints. These derivative estimates are sensitive to planning intervals and boundary samples.
 - The joint jump check uses the existing 0.10 rad consecutive-sample threshold. Joint margins use provisional ±180° software limits. The configured TCP is CAD-based, mass and inertia are preliminary model values, and URDF effort and velocity values are placeholders. Reference results do not establish actuator feasibility, physical tracking, or collision clearance along a trajectory.
