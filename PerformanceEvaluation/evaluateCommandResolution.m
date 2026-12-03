@@ -72,7 +72,7 @@ row.BatchMedian_ms = 1000*median(timing.Batch_s);
 row.BatchRange_ms = 1000*range(timing.Batch_s);
 row.SingleMedian_us = 1e6*median(timing.SingleInterval_s);
 row.SingleRange_us = 1e6*range(timing.SingleInterval_s);
-[row,continuous] = storageAndBounds(row,limits,stops,tKnots,qKnots,vKnots,aKnots,t,q);
+[row,continuous] = storageAndBounds(row,kernel,limits,stops,tKnots,qKnots,vKnots,aKnots,t,q);
 if row.ContinuousLimitMargin_rad < 0 || row.GridLimitMargin_rad < 0
     row.Status = "LIMIT_VIOLATION";
 end
@@ -153,6 +153,7 @@ function [row,continuous] = storageAndBounds(row,kernel,limits,stops,tKnots,qKno
 n = numel(tKnots);
 m = numel(t);
 j = size(qKnots,2);
+hasCubic = isfield(kernel,'coefficients');
 row.StopMetadata_B = 4*numel(stops);
 payload = [n*(1+j), n*(1+2*j), n*(1+3*j), (n-1)*(2+4*j), m*j];
 names = ["KnotsQ","KnotsQV","KnotsQVA","Coefficients","Commands"];
@@ -170,6 +171,17 @@ row.MATLABCommands_B = sizes.q;
 row.MATLABGridTimes_B = sizes.t;
 continuous = struct('lower',min(qKnots(1:end-1,:),qKnots(2:end,:)), ...
     'upper',max(qKnots(1:end-1,:),qKnots(2:end,:)),'reversalCount',0,'overshoot',0);
+if hasCubic
+    continuous = hermiteIntervalBounds(kernel);
+    row.AnalyticSpeed_rad_s = continuous.peakSpeed;
+    row.WithinIntervalAcceleration_rad_s2 = continuous.peakAcceleration;
+    row.WithinIntervalJerk_rad_s3 = continuous.peakJerk;
+    coefficients = kernel.coefficients;
+    intervalStarts = tKnots(1:end-1);
+    intervalDurations = kernel.h;
+    w = whos('coefficients','intervalStarts','intervalDurations');
+    row.MATLABCoefficients_B = sum([w.bytes]);
+end
 margin = min(continuous.lower-limits(:,1).',limits(:,2).'-continuous.upper);
 row.ContinuousLimitMargin_rad = min(margin,[],'all');
 row.LimitViolationIntervals = nnz(any(margin<0,2));

@@ -1,0 +1,8 @@
+Test,Passed,Duration_s
+test_hermite_commands/testConstant,1,0.620321
+test_hermite_commands/testLinear,1,0.2231761
+test_hermite_commands/testKnownCubic,1,0.1304489
+test_hermite_commands/testKnotsAndVelocityContinuity,1,0.0351901
+test_hermite_commands/testStopKnots,1,0.0636648
+test_hermite_commands/testInteriorExtrema,1,0.1278072
+test_hermite_commands/testInvalidTimes,1,0.9883312
