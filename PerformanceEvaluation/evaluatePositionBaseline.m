@@ -1,9 +1,14 @@
-function status = evaluatePositionBaseline(kind,settings,folder,interpolation)
+function status = evaluatePositionBaseline(kind,settings,folder,interpolation,prepared)
 %EVALUATEPOSITIONBASELINE Reconstruct and evaluate planned position commands.
 source = positionSource();
 writeBaselineJson(fullfile(folder,'source.json'),source);
 writeBaselineJson(fullfile(folder,'configuration.json'),settings);
-[plan,robot] = planPositionBaseline(kind,settings);
+if nargin<5
+    [plan,robot] = planPositionBaseline(kind,settings);
+else
+    plan = prepared.plan;
+    robot = prepared.robot;
+end
 properties = robotPositionProperties(robot);
 writeBaselineJson(fullfile(folder,'configuration.json'),plan.settings);
 writeBaselineJson(fullfile(folder,'robot.json'),properties);
@@ -50,7 +55,9 @@ writetable(checks,fullfile(folder,'validation.csv'));
 writetable(r.summary,fullfile(folder,'summary.csv'));
 writetable(r.joints,fullfile(folder,'joints.csv'));
 save(fullfile(folder,'data.mat'),'plan','d','r','jerk','jerkTime','source','properties','checks');
-plotPositionBaseline(folder,kind,plan,d,r,jerkTime,jerk);
+if nargin<5
+    plotPositionBaseline(folder,kind,plan,d,r,jerkTime,jerk);
+end
 if interpolation
     positionInterpolationDiagnostic(folder,plan,robot.model,tcp,d.sampledPath);
 end

@@ -1,0 +1,19 @@
+{
+  "method": "linear",
+  "periodMs": [
+    50,
+    20,
+    10,
+    5,
+    2
+  ],
+  "trajectories": [
+    "line",
+    "arc",
+    "circle",
+    "multi"
+  ],
+  "planningRepeats": 3,
+  "sourceAnchor": "4e32d81652ae44dc34def27de4620148537abcd2",
+  "MATLAB": "25.2.0.2998904 (R2025b)"
+}
