@@ -2,3 +2,9 @@ Final_Architecture/analysis_cache/data/
 Final_Architecture/workspace_analysis/outputs/
 *.slxc
 slprj/
+
+/performance-results/
+/.matlab-prefs/
+/matlab-*.log
+/PerformanceEvaluation/Results/
+/Control/Trajectory/Pipeline/single_segment_line_robot_ver2_matlab.csv

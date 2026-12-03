@@ -1,5 +1,6 @@
-function results = verifyRobotVer2TrajectoryIntegration()
+function results = verifyRobotVer2TrajectoryIntegration(outputFolder,headless)
 %VERIFYROBOTVER2TRAJECTORYINTEGRATION Run the four fixed demonstrations.
+% The multi-segment profile now has its own S-curve timing regression.
 % From the repository root, add Control/Trajectory/Testing to the MATLAB
 % path and call verifyRobotVer2TrajectoryIntegration. Run in a fresh MATLAB
 % session because the demonstrations close figures. Playback skips pauses.
@@ -13,6 +14,8 @@ function results = verifyRobotVer2TrajectoryIntegration()
 % At the fixed demo sampling, every unwrapped joint step must be <= 0.10 rad.
 
 folder = fileparts(mfilename('fullpath'));
+if nargin<1, outputFolder = folder; end
+if nargin<2, headless = false; end
 trajectory = fileparts(folder);
 pipeline = fullfile(trajectory,'Pipeline');
 repo = fileparts(fileparts(trajectory));
@@ -20,7 +23,7 @@ previousPath = path;
 previousVisibility = get(groot,'DefaultFigureVisible');
 previousPause = pause('query');
 cleanup = onCleanup(@() restoreSession(previousPath,previousVisibility,previousPause));
-addpath(repo,trajectory,fullfile(trajectory,'TimeScaling'),pipeline);
+addpath(repo,trajectory,fullfile(trajectory,'TimeScaling'),pipeline,fullfile(repo,'PerformanceEvaluation'));
 set(groot,'DefaultFigureVisible','off');
 pause('off');
 
@@ -44,7 +47,7 @@ results = table(labels.',zeros(n,1),strings(n,1),nan(n,1),nan(n,1),nan(n,1), ...
 demos = cell(1,n);
 for i = 1:n
     try
-        data = runDemo(entries(i));
+        data = runDemo(entries(i),headless,labels(i));
         baseline = reference.baseline.(entries(i));
         demos{i} = data;
         results.Samples(i) = numel(data.time);
@@ -80,18 +83,29 @@ for i = 1:n
 
         % Absolute TCP poses shift with the model-specific initial FK. Compare
         % retained planning inputs in their original relative frames.
-        assert(isequal(size(data.time),size(baseline.tGlobal)), 'Baseline sample count changed.');
-        offsets = data.position - data.position(:,1);
-        baselineOffsets = baseline.pPath - baseline.pPath(:,1);
-        results.MaxOffsetDelta_m(i) = max(vecnorm(offsets-baselineOffsets,2,1));
-        results.MaxTimestampDelta_s(i) = max(abs(data.time-baseline.tGlobal));
-        assert(results.MaxOffsetDelta_m(i) <= planningTolerance && ...
-            results.MaxTimestampDelta_s(i) <= planningTolerance, ...
-            'Retained Cartesian offsets or timestamps differ from the UR5 baseline.');
+        if i==4
+            [results.MaxOffsetDelta_m(i),results.MaxTimestampDelta_s(i)] = ...
+                compareMultiProfile(data,baseline,planningTolerance);
+        else
+            assert(isequal(size(data.time),size(baseline.tGlobal)), 'Baseline sample count changed.');
+            offsets = data.position - data.position(:,1);
+            baselineOffsets = baseline.pPath - baseline.pPath(:,1);
+            results.MaxOffsetDelta_m(i) = max(vecnorm(offsets-baselineOffsets,2,1));
+            results.MaxTimestampDelta_s(i) = max(abs(data.time-baseline.tGlobal));
+            assert(results.MaxOffsetDelta_m(i) <= planningTolerance && ...
+                results.MaxTimestampDelta_s(i) <= planningTolerance, ...
+                'Retained Cartesian offsets or timestamps differ from the UR5 baseline.');
+        end
 
         % Line orientation is taught relative to the initial tool frame.
         % Arc/circle orientation follows a rotation in the base frame.
-        relativeDifference = compareOrientations(data.pose,baseline.TPath,i==1);
+        if i==4
+            % Both profiles keep the tool orientation fixed for all samples.
+            historicalRotation = repmat(baseline.TPath(:,:,1),1,1,size(data.pose,3));
+            relativeDifference = compareOrientations(data.pose,historicalRotation,false);
+        else
+            relativeDifference = compareOrientations(data.pose,baseline.TPath,i==1);
+        end
         results.MaxRelativeRotationDelta_rad(i) = relativeDifference;
         if i == 3
             results.OrientationComparison(i) = "Adjusted sweep";
@@ -99,7 +113,7 @@ for i = 1:n
             results.OrientationComparison(i) = "Retained";
             assert(relativeDifference <= planningTolerance, 'Relative orientation profile changed.');
         end
-        if i == 1
+        if i == 1 && ~headless
             csv = readtable(fullfile(pipeline,'single_segment_line_robot_ver2_matlab.csv'));
             assert(height(csv) == numel(data.time) && all(csv.ikIterations == 0), ...
                 'Line trajectory export is incomplete.');
@@ -126,13 +140,32 @@ unreachablePassed = isempty(q) && ~info.success && ...
 fprintf('Unreachable target [10, 0, 10] m: %s\n',info.message);
 results.UnreachableRejected = repmat(unreachablePassed,n,1);
 disp(results);
-writetable(results,fullfile(folder,'robot_ver2_trajectory_integration.csv'));
-plotResults(demos,labels,positionTolerance,orientationTolerance,jointStepTolerance,folder);
+writetable(results,fullfile(outputFolder,'robot_ver2_trajectory_integration.csv'));
+plotResults(demos,labels,positionTolerance,orientationTolerance,jointStepTolerance,outputFolder);
 assert(all(results.Status == "PASS") && unreachablePassed, ...
     'One or more robot_ver2 integration checks failed.');
 end
 
-function data = runDemo(name)
+function data = runDemo(name,headless,label)
+if headless
+    kinds = ["Line","Arc","Full circle","Multi-segment"];
+    types = ["line","arc","circle","multi"];
+    settings = struct('Speed',0.10,'Acceleration',0.25,'Jerk',1.00, ...
+        'PlanningPeriod',0.05,'ArcLengthSpacing',0.005,'Animate',false);
+    [plan,robot] = planPositionBaseline(types(kinds==label),settings);
+    d = pe.fromReference(robot.model,plan.t,plan.q,plan.pDesired,plan.path, ...
+        char(robot.structure.frames.endEffector));
+    velocity = zeros(size(plan.q.'));
+    for j = 1:size(plan.q,2), velocity(j,:) = gradient(plan.q(:,j),plan.t).'; end
+    startPose = getTransform(robot.model,plan.startJoints,char(robot.structure.frames.endEffector));
+    data = struct('q',plan.q.','startQ',plan.startJoints.','limits',robot.params.joints.positionLimits, ...
+        'time',plan.t.','pose',plan.poseDesired,'startPose',startPose,'position',plan.pDesired.', ...
+        'achieved',d.pActual.','velocity',velocity,'accepted',plan.ikAccepted.', ...
+        'iterations',plan.ikIterations.','positionError',vecnorm(d.pActual-plan.pDesired,2,2).', ...
+        'orientationError',deg2rad(pe.rotationError(plan.poseDesired(1:3,1:3,:),d.RActual,numel(plan.t))).');
+    if label=="Multi-segment", data.waypoints = plan.waypoints.'; end
+    return
+end
 % Each original entry point clears this function workspace before running.
 eval(char(name));
 assert(isgraphics(animationFigure) && isgraphics(ax) && ...
@@ -142,6 +175,45 @@ data = struct('q',qPath,'startQ',qStart,'limits',robot.params.joints.positionLim
     'time',tGlobal,'pose',TPath,'startPose',TStart,'position',pPath, ...
     'achieved',pAchieved,'velocity',qDot,'accepted',ikConverged,'iterations',ikIterations, ...
     'positionError',positionError,'orientationError',orientationError);
+if exist('numSegments','var') && numSegments>1, data.waypoints = waypoints; end
+end
+
+function [positionDelta,timeDelta] = compareMultiProfile(data,baseline,tol)
+% The original timing came from a trapezoid. Compare geometry independent
+% of sample count, and predict S-curve timing from the physical limits.
+oldPoints = (baseline.pPath-baseline.pPath(:,1)).';
+newPoints = (data.position-data.position(:,1)).';
+vertices = (data.waypoints-data.waypoints(:,1)).';
+oldPath = struct('type',"polyline",'vertices',oldPoints);
+newPath = struct('type',"polyline",'vertices',vertices);
+% Historical data can repeat spatially at phase endpoints.
+oldPath.vertices = oldPoints([true;vecnorm(diff(oldPoints),2,2)>tol],:);
+positionDelta = max([pe.pathDistance(vertices,oldPath); ...
+    pe.pathDistance(oldPoints,newPath);pe.pathDistance(newPoints,newPath)]);
+assert(positionDelta<=tol,'Cartesian multi-segment geometry changed.');
+L = vecnorm(diff(vertices),2,2);
+v = .10; a = .25; j = 1; dt = .05;
+transitionTime = v/a+a/j;
+assert(all(L>v*transitionTime),'Fixture must reach cruise on every segment.');
+duration = L/v+transitionTime;
+expected = 0;
+offset = 0;
+for k = 1:numel(L)
+    local = dt:dt:duration(k);
+    if abs(local(end)-duration(k))<=tol
+        local(end) = duration(k);
+    else
+        local(end+1) = duration(k);
+    end
+    expected = [expected offset+local]; %#ok<AGROW>
+    offset = offset+duration(k);
+    [delta,index] = min(abs(data.time-offset));
+    assert(delta<=tol && norm(newPoints(index,:)-vertices(k+1,:))<=tol, ...
+        'A segment endpoint is missing or out of order.');
+end
+assert(isequal(size(data.time),size(expected)),'S-curve sample count changed.');
+timeDelta = max(abs(data.time-expected));
+assert(timeDelta<=tol,'Multi-segment timestamps differ from the S-curve fixture.');
 end
 
 function maximum = compareOrientations(actual,baseline,toolRelative)

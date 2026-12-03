@@ -9,9 +9,17 @@
 % angle locked to the seam) plus a graduated leftover twist that lands
 % exactly on the taught end orientation at s = 1.
 
-clear;
-clc;
-close all;
+% The evaluation runner supplies settings in its local workspace.
+if exist('trajectoryEvaluationSettings','var')
+    trajectoryInteractive = false;
+    trajectoryAnimate = trajectoryEvaluationSettings.Animate;
+else
+    clear;
+    clc;
+    close all;
+    trajectoryInteractive = true;
+    trajectoryAnimate = true;
+end
 
 
 %% ========================================================================
@@ -27,7 +35,9 @@ n = robot.structure.dof;
 % =========================================================================
 
 visualRobot = robot.model;
-station     = environment.buildPreliminaryWeldingStation();
+if trajectoryAnimate
+    station     = environment.buildPreliminaryWeldingStation();
+end
 
 
 %% ========================================================================
@@ -125,6 +135,17 @@ desiredTCPJerk   = 1.00;    % [m/s^3]
 dt               = 0.05;     % [s]
 
 
+if ~trajectoryInteractive
+    desiredTCPSpeed = trajectoryEvaluationSettings.Speed;
+    desiredTCPAccel = trajectoryEvaluationSettings.Acceleration;
+    desiredTCPJerk = trajectoryEvaluationSettings.Jerk;
+    dt = trajectoryEvaluationSettings.PlanningPeriod;
+    arcLengthSpacing = trajectoryEvaluationSettings.ArcLengthSpacing;
+end
+trajectoryPlanningClock = tic;
+trajectoryProfiles = struct('info',{},'length',{},'time',{},'progress',{}, ...
+    'speed',{},'acceleration',{},'jerk',{});
+
 %% ========================================================================
 % 7. GLOBAL STORAGE
 % =========================================================================
@@ -189,6 +210,11 @@ sDDDotMax = desiredTCPJerk / segmentLength;
 % D. S-curve time scaling ----------------------------------------------
 [tSegment, sSegment, sDotSegment, sDDotSegment, sDDDotSegment, profileInfo] = ...
     sCurveTimeScaling(sDotMax, sDDotMax, sDDDotMax, dt);
+
+trajectoryProfiles(segment) = struct('info',profileInfo,'length',segmentLength, ...
+    'time',currentGlobalTime+tSegment(:),'progress',sSegment(:), ...
+    'speed',segmentLength*sDotSegment(:),'acceleration',segmentLength*sDDotSegment(:), ...
+    'jerk',segmentLength*sDDDotSegment(:));
 
 tSegment      = tSegment(:).';
 sSegment      = sSegment(:).';
@@ -277,6 +303,9 @@ fprintf('Total duration:           %.3f s\n',tGlobal(end));
 fprintf('============================================================\n');
 
 
+trajectoryGeometrySeconds = toc(trajectoryPlanningClock);
+if trajectoryInteractive
+
 %% ========================================================================
 % 10. ARC GEOMETRY VISUALIZATION
 % =========================================================================
@@ -328,6 +357,8 @@ xlabel('Time [s]'); ylabel('Cumulative Arc Length [m]');
 title('Physical Path Progress l(t)');
 
 
+end % legacy setup plots
+
 %% ========================================================================
 % 13. SEQUENTIAL ANALYTICAL IK
 % =========================================================================
@@ -343,9 +374,15 @@ fprintf('============================================================\n');
 fprintf(' SEQUENTIAL ANALYTICAL IK\n');
 fprintf('============================================================\n');
 
+ikSeconds = nan(1,numSamples);
+ikInfo = cell(1,numSamples);
+trajectoryIKClock = tic;
 for k = 1:numSamples
+    sampleIKClock = tic;
 
     [qSolution,info] = solveSample(TPath(:,:,k),qSeed);
+    ikSeconds(k) = toc(sampleIKClock);
+    ikInfo{k} = info;
 
     ikConverged(k)  = info.success;
     ikIterations(k) = info.iterations;
@@ -355,7 +392,11 @@ for k = 1:numSamples
         fprintf('Sample: %d / %d\n',k,numSamples);
         fprintf('Position error:    %.3e m\n',info.positionError);
         fprintf('Orientation error: %.3e rad\n',info.orientationError);
-        error('TrajectoryIK:SampleFailed','Analytical IK failed at sample %d: %s',k,info.message);
+        if trajectoryInteractive
+            error('TrajectoryIK:SampleFailed','Analytical IK failed at sample %d: %s',k,info.message);
+        end
+        qPath(:,k:end) = NaN;
+        break;
     end
 
     qPath(:,k) = qSolution;
@@ -366,6 +407,9 @@ end
 fprintf('Successful IK samples: %d / %d\n',sum(ikConverged),numSamples);
 fprintf('============================================================\n');
 
+
+trajectoryPlanningSeconds = trajectoryGeometrySeconds + toc(trajectoryIKClock);
+if trajectoryInteractive
 
 %% ========================================================================
 % 14. INDEPENDENT FK VALIDATION
@@ -481,6 +525,9 @@ xlabel('Time [s]');
 ylabel('Largest joint change [deg]');
 title('Consecutive Joint Changes');
 
+end % legacy FK checks, exports and plots
+if trajectoryAnimate && all(ikConverged)
+
 %% ========================================================================
 % 23. ANIMATION
 % =========================================================================
@@ -522,6 +569,8 @@ uicontrol(animationFigure, ...
 % Looks up the axes dynamically so a stale captured handle can never be
 % used. Bails out silently if the figure or axes has been destroyed.
 
+end % animation
+
 function replayTrajectory(visualRobot, qPath, tGlobal, playbackScale)
 
     fig = gcbf;
@@ -538,6 +587,8 @@ function replayTrajectory(visualRobot, qPath, tGlobal, playbackScale)
 
 end
 
+
+if trajectoryInteractive
 
 %% ========================================================================
 % 24. FINAL RESULT
@@ -572,6 +623,8 @@ fprintf('============================================================\n');
 %   q_leftover = q_end * q_pred_end^-1      (inverse = conjugate for unit q)
 %
 % At s=0: returns q_start.   At s=1: returns q_end.
+
+end % legacy summary
 
 function q = orientationFromArc(q_start, q_end, axis, thetaTotal, s)
 

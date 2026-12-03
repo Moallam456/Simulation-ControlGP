@@ -316,7 +316,9 @@ T = sum(segmentDuration);
 
 t = 0:dt:T;
 
-if t(end) < T
+if numel(t) > 1 && abs(t(end)-T) <= 8*eps(T)
+    t(end) = T;
+elseif t(end) < T
     t = [t T];
 end
 

@@ -1,0 +1,11 @@
+{
+  "Speed": 0.1,
+  "Acceleration": 0.25,
+  "Jerk": 1,
+  "PlanningPeriod": 0.05,
+  "ArcLengthSpacing": 0.005,
+  "Animate": false,
+  "GeometryPointsPerSegment": 100,
+  "PositionCommandPeriod": 0.002,
+  "MaxConsecutiveJointIncrement_rad": 0.1
+}

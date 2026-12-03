@@ -36,10 +36,11 @@ for i = 0:meshNodes.getLength-1
         startsWith(uri,"package://URDF_Assembly_Robot_ver2/meshes/robot_ver2_");
 end
 for i = 1:numel(allBodies)
+    % R2024b can normalize the imported STL extension to lowercase.
     meshName = "robot_ver2_" + string(allBodies{i}.Name) + ".STL";
     report.meshes = report.meshes && ...
-        contains(string(allBodies{i}.Visuals{1}),meshName) && ...
-        contains(string(allBodies{i}.Collisions{1}),meshName);
+        endsWith(string(allBodies{i}.Visuals{1}),meshName,'IgnoreCase',true) && ...
+        endsWith(string(allBodies{i}.Collisions{1}),meshName,'IgnoreCase',true);
 end
 report.renderedMeshes = validateRenderedMeshes(robot);
 
