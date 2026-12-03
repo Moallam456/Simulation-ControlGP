@@ -1,4 +1,4 @@
-function bounds = hermiteIntervalBounds(kernel)
+function [bounds,detail] = hermiteIntervalBounds(kernel)
 %HERMITEINTERVALBOUNDS Check position extrema and opposing motion continuously.
 C = kernel.coefficients;
 a = C(:,:,1); b = C(:,:,2); c = C(:,:,3); d = C(:,:,4);
@@ -39,4 +39,37 @@ bounds.overshoot = max(max(lo-lower,upper-hi),[],'all');
 bounds.peakSpeed = max(max(abs(vMin),abs(vMax)),[],'all');
 bounds.peakAcceleration = max(max(abs(2*c),abs(2*c+6*d))./kernel.h.^2,[],'all');
 bounds.peakJerk = max(abs(6*d)./kernel.h.^3,[],'all');
+if nargout>1
+    roots={r1,r2};
+    extremeTime=repmat(kernel.t(1:end-1),1,size(q0,2));
+    over=zeros(size(q0));
+    for i=1:numel(roots)
+        x=roots{i};
+        valid=isfinite(x) & x>0 & x<1;
+        value=a+x.*(b+x.*(c+x.*d));
+        excess=max(lo-value,value-hi);
+        changed=valid & excess>over;
+        phaseTime=kernel.t(1:end-1)+kernel.h.*x;
+        over(changed)=excess(changed);
+        extremeTime(changed)=phaseTime(changed);
+        roots{i}(~valid)=NaN;
+    end
+    % Select the extremum that is opposite the endpoint secant.
+    opposite=zeros(size(delta));
+    opposite(delta>epsilon)=max(0,-vMin(delta>epsilon));
+    opposite(delta<-epsilon)=max(0,vMax(delta<-epsilon));
+    flat=abs(delta)<=epsilon;
+    opposite(flat)=max(abs(vMin(flat)),abs(vMax(flat)));
+    direction=sign(delta);
+    direction(flat & abs(vMin)>abs(vMax))=1;
+    direction(flat & abs(vMin)<=abs(vMax))=-1;
+    u=zeros(size(delta));
+    u(direction.*v1<direction.*v0)=1;
+    best=min(direction.*v0,direction.*v1);
+    useVertex=interior & direction.*vVertex<best;
+    u(useVertex)=vertex(useVertex);
+    detail=struct('root1',roots{1},'root2',roots{2},'overshoot',over, ...
+        'overshootTime',extremeTime,'oppositeVelocity',opposite, ...
+        'oppositeTime',kernel.t(1:end-1)+kernel.h.*u,'reversal',reversal);
+end
 end

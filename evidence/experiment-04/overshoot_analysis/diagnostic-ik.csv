@@ -1,0 +1,3 @@
+Event,Trajectory,Planning_ms,Joint,Interval,IKSucceeded,IKSamples,MaxCubicVsIK_rad,Interpretation
+position_overshoot,circle,50,4,124,18,18,1.14317630930394e-05,Direct IK also changes direction inside this interval
+reversal_near_stop,multi,50,3,264,19,19,2.79655233230702e-05,Direct IK did not resolve the polynomial reversal
