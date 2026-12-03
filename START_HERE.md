@@ -46,3 +46,16 @@ r = pe.evaluate(d);
 ```
 
 The teammate's position-controlled model will supply actual controller commands, tracking data, and execution status when available. Confirm the clock, frame, channel map, welding window, and calibration provenance before comparing simulation and hardware runs.
+
+
+## Resolution and interpolation experiments
+
+Run the studies in MATLAB R2025b from the project root.
+
+```matlab
+linear = run_planning_resolution("my_resolution_run");
+cubic = run_cubic_hermite(linear, "my_hermite_run");
+compare_resolution_interpolation(linear, cubic, "my_comparison_run");
+```
+
+The cubic runner reads the archived IK plans from the linear run. Use new run IDs to retain previous results. See [the combined report](EXPERIMENTS_02_03_COMPARISON.md) for the findings and [the Experiment 02 report](EXPERIMENT_02_REPORT.md) for timing and memory definitions.
