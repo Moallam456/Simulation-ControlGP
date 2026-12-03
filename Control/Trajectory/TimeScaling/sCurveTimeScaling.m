@@ -528,4 +528,11 @@ info.tConstantVelocity = tV;
 
 info.segmentDurations = segmentDuration;
 
+% Continuous-reference metadata. Existing sampled outputs are unchanged.
+info.phaseStart_s = segmentStartTime;
+info.phaseProgress = sStart;
+info.phaseVelocity = vStart;
+info.phaseAcceleration = aStart;
+info.phaseJerk = segmentJerk;
+
 end
