@@ -1,0 +1,10 @@
+{
+  "startingRevision": "6536b0ebcc37f80a74d91487a548ad7d8b16dfc5",
+  "archive": {
+    "linear": "C:\\GradProject\\Simulation-ControlGP-performance\\performance-results\\Experiment_02_PlanningResolution\\r2025b_resolution_01",
+    "cubic": "C:\\GradProject\\Simulation-ControlGP-performance\\performance-results\\Experiment_03_CubicHermite\\r2025b_hermite_01"
+  },
+  "MATLAB": "25.2.0.2998904 (R2025b)",
+  "planningPeriod_s": 0.05,
+  "commandPeriod_s": 0.002
+}

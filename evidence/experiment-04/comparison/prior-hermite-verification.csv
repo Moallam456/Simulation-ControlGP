@@ -1,0 +1,8 @@
+Test,Passed
+test_hermite_commands/testConstant,1
+test_hermite_commands/testLinear,1
+test_hermite_commands/testKnownCubic,1
+test_hermite_commands/testKnotsAndVelocityContinuity,1
+test_hermite_commands/testStopKnots,1
+test_hermite_commands/testInteriorExtrema,1
+test_hermite_commands/testInvalidTimes,1

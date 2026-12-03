@@ -1,0 +1,9 @@
+Trajectory,Precision,PositionVelocityKnots_B,KnotTimestamps_B,CompleteKnots_B,ActiveCoefficients_B,ActiveStartDuration_B,EstimatedCursor_B,MATLABCursor_B,EstimatedArithmeticScratch_B,EstimatedStopIndices_B,PrecomputedCoefficients_B,PrecomputedDurations_B,ActivePayloadExcludingScratch_B,PrecomputedPayload_B
+line,double,10944,912,11856,192,16,4,8,224,8,21696,904,12076,34464
+line,single,5472,456,5928,96,8,4,8,112,8,10848,452,6044,17236
+arc,double,11328,944,12272,192,16,4,8,224,8,22464,936,12492,35680
+arc,single,5664,472,6136,96,8,4,8,112,8,11232,468,6252,17844
+circle,double,19488,1624,21112,192,16,4,8,224,8,38784,1616,21332,61520
+circle,single,9744,812,10556,96,8,4,8,112,8,19392,808,10672,30764
+multi,double,41184,3432,44616,192,16,4,8,224,24,82176,3424,44852,130240
+multi,single,20592,1716,22308,96,8,4,8,112,24,41088,1712,22440,65132

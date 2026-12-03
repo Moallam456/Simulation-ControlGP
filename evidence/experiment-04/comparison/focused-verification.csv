@@ -1,0 +1,5 @@
+Test,Passed
+test_candidate_hermite/testCrossedIntervalsAndHold,1
+test_candidate_hermite/testCoalescedSingleTimestamps,1
+test_continuous_scurve/testProfilesAndKnots,1
+test_continuous_scurve/testShortTailAndIndependentGrid,1
