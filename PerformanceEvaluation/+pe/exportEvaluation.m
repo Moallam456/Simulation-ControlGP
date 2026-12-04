@@ -27,6 +27,7 @@ if isfield(result,'trialCount')
             result.path.stations_m,result.path.stationRepeatability_mm,'-s');
         xlabel('Seam station (m)'); ylabel('Position error (mm)'); grid on;
         legend('Accuracy','Repeatability','Location','best');
+        axis padded;
         exportgraphics(f,fullfile(folder,'campaign-path.png'));
     end
     return
@@ -36,13 +37,23 @@ f=figure('Visible','off','Color','w','Position',[50 50 840 620]);
 closeFigure=onCleanup(@() close(f));
 tiledlayout(f,2,1,'TileSpacing','compact');
 nexttile;
-plot3(data.pActual(:,1)*1000,data.pActual(:,2)*1000,data.pActual(:,3)*1000,'-');
+actual=data.pActual;
+ideal=nan(size(actual));
+if isfield(data,'pDesired'), ideal=data.pDesired; end
+points=[actual;ideal];
+span=max(points,[],1,'omitnan')-min(points,[],1,'omitnan');
+[~,order]=sort(span,'descend');
+axes=sort(order(1:2));
+labels=["X","Y","Z"];
+plot(actual(:,axes(1))*1000,actual(:,axes(2))*1000,'-','LineWidth',1.15);
 hold on;
 if isfield(data,'pDesired')
-    plot3(data.pDesired(:,1)*1000,data.pDesired(:,2)*1000,data.pDesired(:,3)*1000,'--');
+    plot(ideal(:,axes(1))*1000,ideal(:,axes(2))*1000,'--','LineWidth',1.15);
     legend('Actual TCP','Ideal reference','Location','best');
 end
-xlabel('X (mm)'); ylabel('Y (mm)'); zlabel('Z (mm)'); grid on; axis equal;
+xlabel(labels(axes(1))+" (mm)"); ylabel(labels(axes(2))+" (mm)");
+title("TCP path projected onto "+join(labels(axes),"–"));
+grid on; axis padded;
 nexttile;
 if isfield(result.path,'seam_mm')
     plot(result.t,result.path.seam_mm);
