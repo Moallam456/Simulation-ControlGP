@@ -9,6 +9,7 @@ progress=zeros(size(t)); speed=progress; acceleration=progress;
 p=zeros(numel(t),3); v=p;
 R0=plan.poseDesired(1:3,1:3,1);
 R=repmat(R0,1,1,numel(t));
+recorded = isfield(plan,'taughtOrientation');
 for k=1:numel(profiles)
     selection=segment==k;
     if ~any(selection), continue; end
@@ -23,6 +24,13 @@ for k=1:numel(profiles)
         p(selection,:)=(arc.center(:)+arc.radius*(arc.e1(:)*cos(theta)+arc.e2(:)*sin(theta))).';
         direction=sign(arc.thetaTotal)*(-arc.e1(:)*sin(theta)+arc.e2(:)*cos(theta)).';
         v(selection,:)=speed(selection).*direction;
+        if recorded
+            if plan.path.type=="circle"
+                atEnd = t>=ends(end);
+                p(atEnd,:) = repmat(plan.path.endPoint,nnz(atEnd),1);
+            end
+            continue
+        end
         if plan.path.type=="circle"
             p(t>=ends(end),:)=repmat(plan.path.endPoint,nnz(t>=ends(end)),1);
             sweep=plan.orientationSweep;
@@ -44,10 +52,13 @@ for k=1:numel(profiles)
         direction=plan.waypoints(k+1,:)-plan.waypoints(k,:);
         p(selection,:)=plan.waypoints(k,:)+s.*direction;
         v(selection,:)=speed(selection).*direction/norm(direction);
-        if numel(profiles)==1
+        if ~recorded && numel(profiles)==1
             rotation=rotm2axang(R0.'*plan.poseDesired(1:3,1:3,end));
             R=pagemtimes(R0,axang2rotm([repmat(rotation(1:3),numel(s),1),s*rotation(4)]));
         end
     end
+end
+if recorded
+    R = evaluateTaughtOrientation(plan.taughtOrientation,progress,segment);
 end
 end

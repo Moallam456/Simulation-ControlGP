@@ -13,6 +13,12 @@ if ~isempty(taughtRequest)
     end
     [robot,tcpFK,solveSample] = loadTrajectoryRobot(maxStep_rad);
     taughtRequest = validateTaughtPath(string(kind),taughtRequest,robot,tcpFK);
+    if isfield(taughtRequest,'rotations_base_tcp')
+        plan = planOrientedTaughtPath(string(kind),trajectoryEvaluationSettings,taughtRequest,robot,solveSample);
+        plan.settings.MaxConsecutiveJointIncrement_rad = maxStep_rad;
+        plan.settings.PositionCommandPeriod = 0.002;
+        return
+    end
 end
 switch kind
     case "line"
