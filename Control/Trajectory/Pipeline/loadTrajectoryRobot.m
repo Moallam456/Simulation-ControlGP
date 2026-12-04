@@ -1,5 +1,9 @@
-function [robot, tcpFK, solveSample] = loadTrajectoryRobot()
+function [robot, tcpFK, solveSample] = loadTrajectoryRobot(maxStep_rad)
 %LOADTRAJECTORYROBOT Bind the robot_ver2 model to column-vector trajectory data.
+arguments
+    % Provisional continuity safeguard for experiments, independent of actuator limits.
+    maxStep_rad (1,1) double {mustBePositive,mustBeFinite} = 0.10
+end
 
 repoRoot = fileparts(fileparts(fileparts(fileparts(mfilename('fullpath')))));
 originalPath = path;
@@ -10,10 +14,10 @@ robot = loadRobot("robot_ver2");
 % The URDF rigidBodyTree uses rows and already includes the fixed flange-to-TCP
 % transform. Poses are base-to-TCP transforms in metres and angles are radians.
 tcpFK = @(q) getTransform(robot.model,q(:).',char(robot.structure.frames.endEffector));
-solveSample = @(target,previous) solveNearestBranch(robot,target,previous);
+solveSample = @(target,previous) solveNearestBranch(robot,target,previous,maxStep_rad);
 end
 
-function [q,info] = solveNearestBranch(robot,target,previous)
+function [q,info] = solveNearestBranch(robot,target,previous,maxStep_rad)
 previous = previous(:).';
 limits = robot.params.joints.positionLimits;
 if numel(previous) ~= robot.structure.dof || any(~isfinite(previous)) || ...
@@ -40,13 +44,12 @@ delta = candidates - previous;
 valid = all(isfinite(candidates) & candidates >= limits(:,1).' & ...
     candidates <= limits(:,2).',2);
 
-% Bound the raw step at the demos' 0.05 s sampling. This rejects branch
-% jumps, including jumps across +/-pi, without assuming an actuator rating.
-maxStep = 0.10;   % rad per sample
-continuous = valid & all(abs(delta) <= maxStep,2);
+% Bound the raw step, including jumps across +/-pi. The provisional per-sample
+% safeguard is a software check and has no implied speed or actuator rating.
+continuous = valid & all(abs(delta) <= maxStep_rad,2);
 if ~any(continuous)
     info.success = false;
-    info.message = sprintf('No limit-valid branch within %.2f rad per joint of the preceding sample.',maxStep);
+    info.message = sprintf('No limit-valid branch within %.2f rad per joint of the preceding sample.',maxStep_rad);
     return;
 end
 

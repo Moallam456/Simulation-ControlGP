@@ -1,0 +1,17 @@
+Case,Threshold_rad,Outcome,Knots,AcceptedKnots,FirstFailedKnot,FirstFailedTime_s,Reason,LargeAcceptedIntervals
+arc-05,0.1,ARCHIVED_REJECTION,129,12,13,0.6,"No limit-valid branch within 0.10 rad per joint of the preceding sample.",0
+arc-05,0.15,IK_REJECTED,129,13,14,0.65,"No limit-valid branch within 0.15 rad per joint of the preceding sample.",1
+arc-05,0.2,IK_REJECTED,129,13,14,0.65,"No limit-valid branch within 0.20 rad per joint of the preceding sample.",1
+arc-05,0.25,IK_REJECTED,129,13,14,0.65,"No limit-valid branch within 0.25 rad per joint of the preceding sample.",1
+arc-06,0.1,ARCHIVED_REJECTION,40,6,7,0.3,"No limit-valid branch within 0.10 rad per joint of the preceding sample.",0
+arc-06,0.15,IK_REJECTED,40,7,8,0.35,"No limit-valid branch within 0.15 rad per joint of the preceding sample.",1
+arc-06,0.2,IK_REJECTED,40,9,10,0.45,"No limit-valid branch within 0.20 rad per joint of the preceding sample.",3
+arc-06,0.25,IK_REJECTED,40,12,13,0.6,"No limit-valid branch within 0.25 rad per joint of the preceding sample.",6
+circle-03,0.1,ARCHIVED_REJECTION,100,66,67,3.3,"No limit-valid branch within 0.10 rad per joint of the preceding sample.",0
+circle-03,0.15,IK_REJECTED,100,68,69,3.4,"No limit-valid branch within 0.15 rad per joint of the preceding sample.",2
+circle-03,0.2,IK_REJECTED,100,68,69,3.4,"No limit-valid branch within 0.20 rad per joint of the preceding sample.",2
+circle-03,0.25,IK_REJECTED,100,69,70,3.45,"No limit-valid branch within 0.25 rad per joint of the preceding sample.",3
+multi-05,0.1,ARCHIVED_REJECTION,205,38,39,1.9,"No limit-valid branch within 0.10 rad per joint of the preceding sample.",0
+multi-05,0.15,IK_REJECTED,205,39,40,1.95,"No FK-validated, limit-valid closed-form branch: unreachable: R_xy < |yP|",1
+multi-05,0.2,IK_REJECTED,205,39,40,1.95,"No FK-validated, limit-valid closed-form branch: unreachable: R_xy < |yP|",1
+multi-05,0.25,IK_REJECTED,205,39,40,1.95,"No FK-validated, limit-valid closed-form branch: unreachable: R_xy < |yP|",1

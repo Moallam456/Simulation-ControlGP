@@ -2,11 +2,16 @@ function [plan,robot] = planPositionBaseline(kind,trajectoryEvaluationSettings,t
 %PLANPOSITIONBASELINE Run the existing position planners in a local workspace.
 % Optional taught request has startJoints_rad (1x6) and base-frame
 % points_m (Nx3), including the start TCP position. Circles accept direction.
+% Taught-path experiments may set settings.ContinuityThreshold_rad.
 if nargin<3
     taughtRequest = [];
 end
+maxStep_rad = 0.10;
 if ~isempty(taughtRequest)
-    [robot,tcpFK,solveSample] = loadTrajectoryRobot();
+    if isfield(trajectoryEvaluationSettings,'ContinuityThreshold_rad')
+        maxStep_rad = trajectoryEvaluationSettings.ContinuityThreshold_rad;
+    end
+    [robot,tcpFK,solveSample] = loadTrajectoryRobot(maxStep_rad);
     taughtRequest = validateTaughtPath(string(kind),taughtRequest,robot,tcpFK);
 end
 switch kind
@@ -33,7 +38,7 @@ plan.ikInfo = ikInfo(:);
 plan.settings = trajectoryEvaluationSettings;
 plan.settings.GeometryPointsPerSegment = numGeometryPointsPerSegment;
 plan.settings.PositionCommandPeriod = 0.002;
-plan.settings.MaxConsecutiveJointIncrement_rad = 0.10;
+plan.settings.MaxConsecutiveJointIncrement_rad = maxStep_rad;
 plan.path = struct('type',kind,'startPoint',pPath(:,1).','endPoint',pPath(:,end).');
 switch kind
     case {"arc","circle"}

@@ -1,0 +1,3 @@
+Grid,BodyA,BodyB,CollidingSamples,GeometrySource,GeometryStatus
+PlanningKnot,Link_3,Link_5,31,URDF STL meshes used as visual and collision geometry,PRELIMINARY
+CommandTick,Link_3,Link_5,774,URDF STL meshes used as visual and collision geometry,PRELIMINARY

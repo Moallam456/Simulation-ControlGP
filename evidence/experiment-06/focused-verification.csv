@@ -1,0 +1,9 @@
+Check,Passed
+Original failures reproduced,1
+Branch residuals and limits,1
+Probe branch accounting,1
+Failed intervals probed sequentially,1
+10 ms then conditional 5 ms,1
+Circle base radius guard,1
+Archived collision and grid coverage,1
+Collision pairs and region counts,1

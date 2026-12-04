@@ -1,0 +1,9 @@
+{
+  "robot": "robot_ver2",
+  "jointOrder": ["Joint_1", "Joint_2", "Joint_3", "Joint_4", "Joint_5", "Joint_6"],
+  "upperActuatorOutputVelocity_rpm": [18, 18, 18, 166, 166, 166],
+  "source": "Upper actuator output velocities from the Final_Architecture catalogue, supplied by the project owner for Experiment 06",
+  "sourceVerification": "Values supplied in the experiment brief; no catalogue document was identified in the checkout",
+  "validationStatus": "PROVISIONAL_CATALOGUE_LIMITS_HARDWARE_UNVERIFIED",
+  "usage": "Joint-specific velocity feasibility screening; values are ceilings, not commanded speeds"
+}

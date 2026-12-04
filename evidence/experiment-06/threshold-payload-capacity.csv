@@ -1,0 +1,5 @@
+Case,Knots_50_10_5ms_1,Knots_50_10_5ms_2,Knots_50_10_5ms_3,Stops,EstimatedPayload_50_10_5ms_B_1,EstimatedPayload_50_10_5ms_B_2,EstimatedPayload_50_10_5ms_B_3
+arc-05,129,639,1276,2,6824,33344,66468
+arc-06,40,194,386,2,2196,10204,20188
+circle-03,100,494,986,2,5316,25804,51388
+multi-05,205,1021,2041,6,10792,53224,106264

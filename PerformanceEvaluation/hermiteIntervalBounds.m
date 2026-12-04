@@ -37,6 +37,10 @@ bounds.upper = upper;
 bounds.reversalCount = nnz(any(reversal,2));
 bounds.overshoot = max(max(lo-lower,upper-hi),[],'all');
 bounds.peakSpeed = max(max(abs(vMin),abs(vMax)),[],'all');
+% Use the actual polynomial endpoints for per-joint checks on rounded coefficients.
+speedAtEnds = max(abs(b),abs(b+B+A))./kernel.h;
+bounds.peakJointSpeed = speedAtEnds;
+bounds.peakJointSpeed(interior) = max(speedAtEnds(interior),abs(vVertex(interior)));
 bounds.peakAcceleration = max(max(abs(2*c),abs(2*c+6*d))./kernel.h.^2,[],'all');
 bounds.peakJerk = max(abs(6*d)./kernel.h.^3,[],'all');
 if nargout>1

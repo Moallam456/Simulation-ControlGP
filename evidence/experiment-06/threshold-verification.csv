@@ -1,0 +1,8 @@
+Check,Passed
+Default and explicit 0.10 rad reproduce archived failures,1
+Sweep order and early stopping,1
+All large accepted intervals independently probed,1
+Accepted steps respect trial thresholds,1
+Recovered sampled collisions and payloads accounted for,1
+Hermite per-joint peak known answers,1
+Catalogue utilization and violation accounting,1

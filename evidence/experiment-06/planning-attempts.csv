@@ -1,0 +1,9 @@
+Case,Period_ms,PlanningStatus,Knots,AcceptedKnots,FirstFailedKnot,FirstFailedTime_s,Reason,GeometryDelta_m,RotationMatrixMaxDelta,VelocityDelta_m_s
+arc-05,10,IK_FAILURE,639,64,65,0.64,"No limit-valid branch within 0.10 rad per joint of the preceding sample.",0,0,0
+arc-05,5,IK_FAILURE,1276,128,129,0.64,"No limit-valid branch within 0.10 rad per joint of the preceding sample.",0,0,0
+arc-06,10,IK_FAILURE,194,84,85,0.84,"No limit-valid branch within 0.10 rad per joint of the preceding sample.",0,0,0
+arc-06,5,IK_FAILURE,386,167,168,0.835,"No limit-valid branch within 0.10 rad per joint of the preceding sample.",0,0,0
+circle-03,10,IK_FAILURE,494,346,347,3.46,"No limit-valid branch within 0.10 rad per joint of the preceding sample.",0,0,0
+circle-03,5,IK_FAILURE,986,695,696,3.475,"No limit-valid branch within 0.10 rad per joint of the preceding sample.",0,0,0
+multi-05,10,IK_FAILURE,1021,192,193,1.92,"No FK-validated, limit-valid closed-form branch: unreachable: R_xy < |yP|",0,0,0
+multi-05,5,IK_FAILURE,2041,383,384,1.915,"No FK-validated, limit-valid closed-form branch: unreachable: R_xy < |yP|",0,0,0
