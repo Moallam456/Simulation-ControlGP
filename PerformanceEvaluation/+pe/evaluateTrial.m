@@ -102,8 +102,10 @@ end
 if all(isfield(d,{'vActual','vDesired'}))
     r.velocity=pe.trackingStats(t,1000*(vecnorm(d.vActual,2,2)-vecnorm(d.vDesired,2,2)),mask);
     r.velocity.vector=pe.trackingStats(t,1000*(d.vActual-d.vDesired),mask);
-    if all(isfield(options,{'commandSpeed_m_s','cruiseTolerance_m_s'})) && all(isfield(d,{'pDesired','path'}))
-        r.cruise=pe.cruiseMetrics(t,d.pDesired,d.vActual,d.vDesired,d.path, ...
+    if all(isfield(options,{'commandSpeed_m_s','cruiseTolerance_m_s'})) && all(isfield(d,{'pActual','path'}))
+        attained=d.pActual;
+        attained(~mask,:)=NaN;
+        r.cruise=pe.cruiseMetrics(t,attained,d.vActual,d.vDesired,d.path, ...
             options.commandSpeed_m_s,options.cruiseTolerance_m_s,mask);
     end
 end

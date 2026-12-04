@@ -12,7 +12,7 @@ function checks=tests()
 definitions={ ...
     'A01',@seams; 'A02',@offsets; 'A03',@repeatPath; 'A04',@planeRejections; ...
     'A05',@timeLag; 'A06',@circlePlanes; 'B01',@poses; 'B02',@angles; 'C01',@cruise; ...
-    'C02',@repeatSpeed; 'C03',@missingCruise; 'D01',@stabilization; ...
+    'C02',@repeatSpeed; 'C03',@missingCruise; 'C04',@attainedCruiseWindow; 'D01',@stabilization; ...
     'D02',@observation; 'E01',@corners; 'E02',@reorientation; ...
     'F01',@torch; 'F02',@missingWeldGeometry; 'G01',@joint; ...
     'G02',@power; 'G03',@hermite; 'G04',@dynamics; 'G05',@conditioning};
@@ -144,6 +144,16 @@ d=trial((0:10)');
 d.vDesired=repmat([.02 0 0],numel(d.t),1); d.vActual=d.vDesired;
 r=pe.evaluateTrial(d,struct('commandSpeed_m_s',.1,'cruiseTolerance_m_s',1e-8));
 assert(r.cruise.status=="unavailable");
+end
+
+function attainedCruiseWindow()
+t=(0:10)';
+d=trial(t); d.pActual(:,1)=.1*t-.1;
+d.vDesired=.1*ones(11,1).*[1 0 0];
+d.vActual=(.03+.01*t).*[1 0 0];
+r=pe.evaluateTrial(d,struct('commandSpeed_m_s',.1,'cruiseTolerance_m_s',1e-8));
+assertClose(r.cruise.window_s,[3.5;8.5]);
+assertClose([r.cruise.AV_pct r.cruise.FV_mm_s],[-10 50]);
 end
 
 function stabilization()

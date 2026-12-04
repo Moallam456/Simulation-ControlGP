@@ -7,6 +7,17 @@ metrics=pe.metricTable(result);
 writetable(metrics,fullfile(folder,'metrics.csv'));
 writetable(metrics(metrics.Status=="unavailable",:),fullfile(folder,'metric-availability.csv'));
 if isfield(data,'coverage'), writetable(data.coverage,fullfile(folder,'signal-coverage.csv')); end
+if isfield(result,'execution')
+    e=result.execution;
+    if all(isfield(e,{'status','plannedEnd_s','completion_s','timeout_s','terminalEvidence'}))
+        post=find(e.postCompletion|e.postTimeout,1,'last');
+        last=NaN;
+        if ~isempty(post), last=result.t(post); end
+        events=table(e.status,e.plannedEnd_s,e.completion_s,e.timeout_s,last,e.terminalEvidence, ...
+            'VariableNames',{'Outcome','PlannedEnd_s','Completion_s','Timeout_s','LastObservedPostTerminal_s','Evidence'});
+        writetable(events,fullfile(folder,'execution-events.csv'));
+    end
+end
 save(fullfile(folder,'evaluation.mat'),'result','data');
 if isfield(result,'trialCount')
     if isfield(result.path,'stationAccuracy_mm')

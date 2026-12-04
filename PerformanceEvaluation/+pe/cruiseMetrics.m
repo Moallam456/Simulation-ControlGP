@@ -1,4 +1,4 @@
-function r=cruiseMetrics(t,pDesired,vActual,vDesired,path,command,tolerance,valid)
+function r=cruiseMetrics(t,pActual,vActual,vDesired,path,command,tolerance,valid)
 %CRUISEMETRICS Central-half stable-speed statistics for a finite linear test.
 r=struct('status',"unavailable",'reason',"Linear path with explicit positive speed and cruise tolerance required");
 if string(path.type)~="line" || ~isscalar(command) || ~isfinite(command) || command<=0 || ...
@@ -7,8 +7,8 @@ if string(path.type)~="line" || ~isscalar(command) || ~isfinite(command) || comm
 end
 g=pe.pathGeometry(path);
 [origin,direction]=pe.pathAt(path,0);
-s=(pDesired-origin)*direction.';
-valid=valid(:)&all(isfinite([pDesired vActual vDesired]),2);
+s=(pActual-origin)*direction.';
+valid=valid(:)&all(isfinite([pActual vActual vDesired]),2);
 r.reason="Central 50% lacks complete valid stable-speed coverage";
 left=crossing(s,.25*g.length); right=crossing(s,.75*g.length);
 if isempty(left)||isempty(right)||left(1)+left(2)>=right(1)+right(2), return; end
