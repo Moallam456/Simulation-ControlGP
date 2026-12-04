@@ -26,7 +26,10 @@ end
 % 1. ROBOT
 % =========================================================================
 
-[robot,tcpFK,solveSample] = loadTrajectoryRobot();
+useTaughtPath = exist('taughtRequest','var') && ~isempty(taughtRequest);
+if ~useTaughtPath
+    [robot,tcpFK,solveSample] = loadTrajectoryRobot();
+end
 n = robot.structure.dof;
 
 
@@ -58,6 +61,10 @@ qStart = deg2rad([
 %% ========================================================================
 % 4. GET INITIAL TCP POSE
 % =========================================================================
+
+if useTaughtPath
+    qStart = taughtRequest.startJoints_rad(:);
+end
 
 TStart    = tcpFK(qStart);
 pA        = TStart(1:3,4);
@@ -96,6 +103,13 @@ P_end   = pA + [
 % The metadata is what the orientation pipeline needs.
 
 numGeometryPointsPerSegment = 200;   % generous for a curved segment
+
+
+if useTaughtPath
+    P_start = taughtRequest.points_m(1,:).';
+    P_mid = taughtRequest.points_m(2,:).';
+    P_end = taughtRequest.points_m(3,:).';
+end
 
 [rawSegment, arcInfo] = generateCircleWaypoints( ...
     P_start, P_mid, P_end, numGeometryPointsPerSegment);

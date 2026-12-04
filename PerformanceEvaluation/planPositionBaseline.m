@@ -1,5 +1,14 @@
-function [plan,robot] = planPositionBaseline(kind,trajectoryEvaluationSettings)
+function [plan,robot] = planPositionBaseline(kind,trajectoryEvaluationSettings,taughtRequest)
 %PLANPOSITIONBASELINE Run the existing position planners in a local workspace.
+% Optional taught request has startJoints_rad (1x6) and base-frame
+% points_m (Nx3), including the start TCP position. Circles accept direction.
+if nargin<3
+    taughtRequest = [];
+end
+if ~isempty(taughtRequest)
+    [robot,tcpFK,solveSample] = loadTrajectoryRobot();
+    taughtRequest = validateTaughtPath(string(kind),taughtRequest,robot,tcpFK);
+end
 switch kind
     case "line"
         SingleSegmentTest_line;

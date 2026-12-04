@@ -1,0 +1,17 @@
+{
+  "startingRevision": "824e86e046d8265fcbf835386518a1f4ee664bde",
+  "MATLAB": "25.2.0.2998904 (R2025b)",
+  "settings": {
+    "Speed": 0.1,
+    "Acceleration": 0.25,
+    "Jerk": 1,
+    "PlanningPeriod": 0.05,
+    "ArcLengthSpacing": 0.005,
+    "Animate": false
+  },
+  "commandPeriod_s": 0.002,
+  "playback": "active Hermite float32",
+  "fixtureSelection": "fixed seed table and deterministic offsets; no random seed",
+  "conditioningLength_m": 1,
+  "collisionScope": "sampled self-collision; no station or swept clearance"
+}

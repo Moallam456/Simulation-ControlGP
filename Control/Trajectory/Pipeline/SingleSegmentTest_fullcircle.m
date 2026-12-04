@@ -24,7 +24,10 @@ end
 %% ========================================================================
 % 1. ROBOT
 % =========================================================================
-[robot,tcpFK,solveSample] = loadTrajectoryRobot();
+useTaughtPath = exist('taughtRequest','var') && ~isempty(taughtRequest);
+if ~useTaughtPath
+    [robot,tcpFK,solveSample] = loadTrajectoryRobot();
+end
 n = robot.structure.dof;
 
 
@@ -47,6 +50,10 @@ qStart = deg2rad([30; -45; 30; 20; -30; 45]);
 %% ========================================================================
 % 4. GET INITIAL TCP POSE
 % =========================================================================
+if useTaughtPath
+    qStart = taughtRequest.startJoints_rad(:);
+end
+
 TStart    = tcpFK(qStart);
 pA        = TStart(1:3,4);
 RConstant = TStart(1:3,1:3);
@@ -68,6 +75,14 @@ P2 = pA + [ 0.15;  0.15;  0.00];
 P3 = pA + [ 0.30;  0.00;  0.00];
 
 direction = +1;
+if useTaughtPath
+    P1 = taughtRequest.points_m(1,:).';
+    P2 = taughtRequest.points_m(2,:).';
+    P3 = taughtRequest.points_m(3,:).';
+    direction = taughtRequest.direction;
+end
+
+
 
 
 %% ========================================================================

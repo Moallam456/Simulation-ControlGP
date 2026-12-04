@@ -1,0 +1,5 @@
+Trajectory,Status,ArchiveTimeDelta_s,ArchivePoseDelta,ArchiveJointDelta_rad,TaughtTimeDelta_s,TaughtPoseDelta,TaughtJointDelta_rad
+line,PASS,0,0,0,0,0,0
+arc,PASS,0,0,0,0,0,0
+circle,PASS,0,0,0,0,0,0
+multi,PASS,0,0,0,0,0,0
