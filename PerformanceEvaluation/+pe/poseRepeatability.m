@@ -1,5 +1,5 @@
 function r=poseRepeatability(target,positions,targetR,rotations)
-%POSEREPEATABILITY ISO 9283 7.2/7.3 on valid attained settled poses.
+%POSEREPEATABILITY ISO 9283 7.2 on valid attained settled poses.
 r=struct('status',"unavailable",'reason',"At least two valid settled repetitions required",'APp_mm',NaN,'RPp_mm',NaN);
 if size(positions,1)<2 || any(~isfinite(positions),'all'), return; end
 [ap,rp]=pe.poseMetrics(target,positions);

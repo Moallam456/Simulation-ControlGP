@@ -17,7 +17,9 @@ for j=1:m
     x=runs(j).p;
     assert(size(x,2)==3 && size(x,1)>=2,'pe:PathRun','Expected an attained polyline.');
     for k=1:n
-        [hit,index,u,kind]=intersectPlane(x,p(k,:),tangent(k,:));
+        center=[];
+        if g.kind~="polyline", center=g.center; end
+        [hit,index,u,kind]=intersectPlane(x,p(k,:),tangent(k,:),center);
         state(k,j)=kind;
         if kind~="unique", continue; end
         order(k,j)=index+u;
@@ -69,19 +71,37 @@ if ~isempty(commandedR) && all(isfinite(rotations),'all')
 end
 end
 
-function [hit,index,u,status]=intersectPlane(x,p,n)
+function [hit,index,u,status]=intersectPlane(x,p,n,center)
 hit=[]; index=NaN; u=NaN; status="missing";
 d=(x-p)*n.';
 valid=isfinite(d);
+side=true(size(d));
+if ~isempty(center)
+    % The opposite semicircle shares the same mathematical normal plane.
+    % Restrict intersection tests to its local radial half-plane.
+    side=(x-center)*(p-center).'>0;
+end
 on=valid & abs(d)<=1e-10;
-if any(on(1:end-1)&on(2:end)), status="ambiguous"; return; end
+if any(on(1:end-1)&on(2:end)&(side(1:end-1)|side(2:end))), status="ambiguous"; return; end
 segments=find(valid(1:end-1)&valid(2:end)&~on(1:end-1)&~on(2:end)&(sign(d(1:end-1))~=sign(d(2:end))));
-points=find(on);
+uCandidate=-d(segments)./(d(segments+1)-d(segments));
+if ~isempty(center)
+    candidate=x(segments,:)+uCandidate.*(x(segments+1,:)-x(segments,:));
+    keep=(candidate-center)*(p-center).'>0;
+    segments=segments(keep); uCandidate=uCandidate(keep);
+end
+points=find(on&side);
 if numel(segments)+numel(points)>1, status="ambiguous"; return; end
 if ~isempty(segments)
-    index=segments; u=-d(index)/(d(index+1)-d(index));
+    index=segments; u=uCandidate;
+    if d(index+1)<=d(index), status="wrong_direction"; return; end
 elseif ~isempty(points)
     index=min(points,size(x,1)-1); u=double(points>index);
+    before=max(1,points-1); after=min(size(x,1),points+1);
+    if any(~valid([before after])) || d(before)>1e-10 || d(after)<-1e-10 || ...
+            d(after)-d(before)<=1e-10
+        status="wrong_direction"; return
+    end
 else
     return
 end

@@ -11,7 +11,7 @@ end
 function checks=tests()
 definitions={ ...
     'A01',@seams; 'A02',@offsets; 'A03',@repeatPath; 'A04',@planeRejections; ...
-    'A05',@timeLag; 'B01',@poses; 'B02',@angles; 'C01',@cruise; ...
+    'A05',@timeLag; 'A06',@circlePlanes; 'B01',@poses; 'B02',@angles; 'C01',@cruise; ...
     'C02',@repeatSpeed; 'C03',@missingCruise; 'D01',@stabilization; ...
     'D02',@observation; 'E01',@corners; 'E02',@reorientation; ...
     'F01',@torch; 'F02',@missingWeldGeometry; 'G01',@joint; ...
@@ -84,6 +84,20 @@ d.pActual(:,1)=max(d.pDesired(:,1)-.1,0);
 r=pe.evaluateTrial(d);
 assertClose(r.path.maximum,0);
 assertClose(r.path.trackingNorm.maximum,100);
+end
+
+function circlePlanes()
+path=struct('type',"circle",'startPoint',[1 0 0],'endPoint',[1 0 0], ...
+    'center',[0 0 0],'normal',[0 0 1]);
+angle=linspace(0,2*pi,101).';
+p=[cos(angle) sin(angle) zeros(size(angle))];
+run(1).p=p;
+run(2).p=p+[0 0 .001];
+r=pe.pathRepeatability(path,[pi/2;pi;3*pi/2],run);
+assertClose([r.ATp_mm r.RTp_mm],[.5 .5]);
+run(1).p=flipud(run(1).p);
+r=pe.pathRepeatability(path,pi/2,run);
+assert(r.status=="unavailable" && r.intersections(1,1)=="wrong_direction");
 end
 
 function poses()
