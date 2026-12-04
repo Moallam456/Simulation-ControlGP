@@ -63,5 +63,6 @@ function x=channel(x,n,c)
 assert(isequal(size(x),[n c]) && all(isfinite(x),'all'),'Invalid channel');
 end
 function x=wrms(t,e)
-x=sqrt(trapz(t,e.^2,1)/(t(end)-t(1)));
+stats=pe.trackingStats(t,e);
+x=stats.rms;
 end

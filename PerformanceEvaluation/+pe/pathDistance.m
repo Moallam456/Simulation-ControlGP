@@ -1,30 +1,42 @@
-function e=pathDistance(p,g)
-% Exact finite line, circle, directed arc, or explicitly supplied polyline.
-assert(size(p,2)==3 && all(isfinite(p),'all'),'Invalid points');
-switch string(g.type)
-    case "line"
-        e=segment(p,g.startPoint,g.endPoint);
-    case "polyline"
-        V=g.vertices; assert(size(V,2)==3 && size(V,1)>=2 && all(isfinite(V),'all'),'Invalid vertices');
-        e=inf(size(p,1),1);
-        for k=1:size(V,1)-1, e=min(e,segment(p,V(k,:),V(k+1,:))); end
-    case {"circle","arc"}
-        c=g.center(:)'; u=g.startPoint(:)'-c; R=norm(u); z=g.normal(:)';
-        assert(R>0 && norm(z)>0,'Invalid circle'); z=z/norm(z); u=u/R;
-        assert(abs(dot(u,z))<1e-8,'Start not in plane'); v=cross(z,u);
-        a=p-c; x=a*u'; y=a*v'; h=a*z'; rho=hypot(x,y);
-        e=hypot(rho-R,h);
-        if string(g.type)=="arc"
-            sweep=g.sweep_rad; assert(isfinite(sweep) && abs(sweep)>0 && abs(sweep)<=2*pi,'Invalid sweep');
-            ang=mod(sign(sweep)*atan2(y,x),2*pi); outside=ang>abs(sweep)+1e-12;
-            finish=c+R*(cos(sweep)*u+sin(sweep)*v);
-            assert(norm(finish-g.endPoint)<1e-8,'Arc endpoint inconsistent');
-            e(outside)=min(vecnorm(p(outside,:)-g.startPoint,2,2),vecnorm(p(outside,:)-finish,2,2));
-        end
-    otherwise, error('Unsupported path geometry');
+function [distance,s,closest,tangent,ambiguous] = pathDistance(p,path)
+%PATHDISTANCE Exact finite seam distance and nearest projected arc length.
+assert(size(p,2)==3 && all(isfinite(p),'all'),'pe:Points','Invalid positions.');
+g = pe.pathGeometry(path);
+n = size(p,1);
+ambiguous = false(n,1);
+if g.kind=="polyline"
+    distance = inf(n,1);
+    s = zeros(n,1);
+    for k=1:numel(g.lengths)
+        a=g.vertices(k,:); u=(g.vertices(k+1,:)-a)/g.lengths(k);
+        l=max(0,min(g.lengths(k),(p-a)*u.'));
+        e=vecnorm(p-(a+l.*u),2,2);
+        station=g.edges(k)+l;
+        tie=abs(e-distance)<=1e-12 & abs(station-s)>1e-12;
+        better=e<distance-1e-12;
+        ambiguous(better)=false;
+        ambiguous=ambiguous|tie;
+        s(better)=station(better);
+        distance(better)=e(better);
+        distance=min(distance,e);
+    end
+else
+    a=p-g.center; x=a*g.u.'; y=a*g.v.';
+    angle=mod(sign(g.sweep)*atan2(y,x),2*pi);
+    s=g.radius*angle;
+    ambiguous=hypot(x,y)<=1e-12;
+    s(ambiguous)=0;
+    if g.kind=="arc"
+        outside=(s>g.length+1e-12)&~ambiguous;
+        ds=vecnorm(p-path.startPoint(:).',2,2);
+        de=vecnorm(p-path.endPoint(:).',2,2);
+        s(outside & ds<=de)=0;
+        s(outside & ds>de)=g.length;
+        ambiguous=ambiguous|(outside & abs(ds-de)<=1e-12);
+    end
+    s=min(s,g.length);
+    [point,~]=pe.pathAt(path,s);
+    distance=vecnorm(p-point,2,2);
 end
-end
-function e=segment(p,a,b)
-a=a(:)'; b=b(:)'; d=b-a; assert(all(isfinite([a b])) && dot(d,d)>0,'Invalid segment');
-u=max(0,min(1,((p-a)*d')/dot(d,d))); e=vecnorm(p-(a+u.*d),2,2);
+if nargout>=3, [closest,tangent]=pe.pathAt(path,s); end
 end
